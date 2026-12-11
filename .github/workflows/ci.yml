@@ -25,3 +25,14 @@ jobs:
 
       - name: Run unit tests (answers)
         run: dotnet test tests/PixelVault.UnitTests --filter "FullyQualifiedName~PixelVault.UnitTests.Answers." --no-build --configuration Release
+      
+      - name: Run integration tests (answers)
+        run: dotnet test tests/PixelVault.IntegrationTests --filter "FullyQualifiedName~PixelVault.IntegrationTests.Answers." --no-build --configuration Release
+      
+      - name: Install dependencies
+        working-directory: test/PixelVault.E2ETests
+        run: npm ci
+        
+      - name: Run end-to-end tests (answers)
+        working-directory: tests/PixelVault.E2ETests
+
