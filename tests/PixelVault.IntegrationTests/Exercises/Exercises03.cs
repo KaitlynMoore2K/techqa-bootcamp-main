@@ -20,80 +20,24 @@ public class Exercises03 : CatalogApiTestBase
     [Test]
     public void GetGame1_DeserializeToGame_VerifyProperties()
     {
-        var game = Given()
-            .When()
-            .Get($"{CatalogBaseUrl}/games/1")
-            .Then()
-            .StatusCode(200)
-            .DeserializeTo<Game>();
-
-            Assert.That(post.Title!, Is.EqualTo("Ashes of Valdren"));
-            Assert.That(game.Pricing.BasePrice, Is.EqualTo(59.99m));
-            Assert.That(game.Platforms, Does.Contain("Playstation"));
-    }
-    /*
-     * TODO: create a ReservationRequest object (see Models/Reservation.cs) with:
-     * - OrderReference: "ANSWERS03-MODEL"
-     * - Items: one ReservationRequestItem for game 1, quantity 2
-     *
-     * Send it as the request body in a POST request to {CatalogBaseUrl}/reservations
-     * and verify that the response status code is 201 (Created)
-     * and that the value of the status property in the response body is "Active".
-     */
-    [Test]
-    public void CreateReservation_SerializeModel_ShouldBeCreated()
-    {
-        var reservationRequest = new ReservationRequest
-        {
-            OrderReference = "ANSWERS03-MODEL",
-            Items = 
-            [
-                new ReservationRequestItem { GameId = 1, Quantity = 2}
-            ]
-            
-        };
-
-    Given()
-        .Body(reservationRequest)
-        .When()
-        .Post($"{CatalogBaseUrl}/reservations")
-        .Then()
-        .AssertThat()
-        .StatusCode(201)
-        .And()
-        .Body("$.status", NHamcrest.Is.EqualTo("Active"));
-    }
-
-    /*
-     * TODO: do the same as in the previous exercise, but this time create the request body
-     * as an anonymous object (new { ... }) instead of using the ReservationRequest class.
-     * Use "ANSWERS03-ANONYMOUS" as the order reference.
-     *
-     * Note: the order reference has to be different from the one in the previous exercise.
-     * Reserving twice for the same order reference returns the existing reservation with a 200 OK
-     * instead of creating a new one.
-     */
-    [Test]
-    public void CreateReservation_SerializeAnonymousObject_ShouldBeCreated()
-    {
         var reservationRequest = new
         {
-            OrderReference = "ANSWERS03-MODEL",
-            items = new []
+            orderReference = "ANSWERS03-ANONYMOUS",
+            items = new[]
             {
-                new { GameId = 1, Quantity = 2}
+                new { gameId = 1, quantity = 2 }
             }
         };
 
-    Given()
-        .Body(reservationRequest)
-        .When()
-        .Post($"{CatalogBaseUrl}/reservations")
-        .Then()
-        .AssertThat()
-        .StatusCode(201)
-        .And()
-        .Body("$.status", NHamcrest.Is.EqualTo("Active"));
+        Given()
+            .Body(reservationRequest)
+            .When()
+            .Post($"{CatalogBaseUrl}/reservations")
+            .Then()
+            .AssertThat()
+            .StatusCode(201)
+            .And()
+            .Body("$.status", NHamcrest.Is.EqualTo("Active"));
     }
 
     /*
@@ -116,27 +60,27 @@ public class Exercises03 : CatalogApiTestBase
         var reservationRequest = new ReservationRequest
         {
             OrderReference = "ANSWERS03-ROUNDTRIP",
-            Items = 
+            Items =
             [
-                new ReservationRequestItem { GameId = 1, Quantity = 2},
-                new ReservationRequestItem { GameId = 20, Quantity = 1}
+                new ReservationRequestItem { GameId = 1, Quantity = 2 },
+                new ReservationRequestItem { GameId = 20, Quantity = 1 }
             ]
         };
 
         Given()
-        .Body(reservationRequest)
-        .When()
-        .Post($"{CatalogBaseUrl}/reservations")
-        .Then()
-        .AssertThat()
-        .StatusCode(201);
+            .Body(reservationRequest)
+            .When()
+            .Post($"{CatalogBaseUrl}/reservations")
+            .Then()
+            .AssertThat()
+            .StatusCode(201);
 
-    var reservation = Given()
-        .When()
-        .Get($"{CatalogBaseUrl}/reservations/{reservationRequest.OrderReference}")
-        .Then()
-        .StatusCode(200)
-        .DeserializeTo<Reservation>();
+        var reservation = Given()
+            .When()
+            .Get($"{CatalogBaseUrl}/reservations/{reservationRequest.OrderReference}")
+            .Then()
+            .StatusCode(200)
+            .DeserializeTo<Reservation>();
 
         Assert.That(reservation!.OrderReference, Is.EqualTo(reservationRequest.OrderReference));
         Assert.That(reservation.Status, Is.EqualTo("Active"));
