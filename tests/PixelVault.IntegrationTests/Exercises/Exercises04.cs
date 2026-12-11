@@ -11,14 +11,14 @@ public class Exercises04 : CatalogApiTestBase
     [Test]
     public void ReserveAndReleaseStock_AvailableQuantityGoesDownAndBackUp()
     {
-        /*
+         /*
          * TODO: Retrieve the details for the game with ID 1 by sending a GET request to {CatalogBaseUrl}/games/1
          * and extract the value of the availableQuantity field in the response using .Extract().Body("$.availableQuantity").
          * Store it in a variable.
          *
          * Note: .Extract().Body() returns an object. Use Convert.ToInt32() to turn it into an int. 
          */
-        var initialQuantity = Convert.ToInt16(Given()
+        var initialQuantity = Convert.ToInt32(Given()
             .When()
             .Get($"{CatalogBaseUrl}/games/1")
             .Then()
@@ -41,14 +41,14 @@ public class Exercises04 : CatalogApiTestBase
             OrderReference = "ANSWERS04-SCENARIO",
             Items =
             [
-                new ReservationRequestItem {GameId = 1, Quantity = 2}
+                new ReservationRequestItem { GameId = 1, Quantity = 2 }
             ]
         };
 
         var reservationUrl = Given()
             .Body(reservationRequest)
             .When()
-            .Post("{CatalogBaseUrl}/reservations")
+            .Post($"{CatalogBaseUrl}/reservations")
             .Then()
             .StatusCode(201)
             .Extract()
@@ -59,12 +59,12 @@ public class Exercises04 : CatalogApiTestBase
          */
         Given()
             .When()
-            .Post(reservationUrl)
+            .Get(reservationUrl)
             .Then()
             .AssertThat()
             .StatusCode(200)
             .And()
-            .Body("$status", NHamcrest.Is.EqualTo("Active"));
+            .Body("$.status", NHamcrest.Is.EqualTo("Active"));
 
         /*
          * TODO: Retrieve game 1 again and verify that availableQuantity is now 2 lower than before we created the reservation.
@@ -75,11 +75,11 @@ public class Exercises04 : CatalogApiTestBase
             .Then()
             .AssertThat()
             .Body("$.availableQuantity", NHamcrest.Is.EqualTo(initialQuantity - 2));
+
         /*
          * TODO: Release the reservation, again using the extracted URL
          * by sending a POST request to {reservationUrl}/release and verify that the reservation status is now "Released".
          */
-
         Given()
             .When()
             .Post($"{reservationUrl}/release")
@@ -88,14 +88,15 @@ public class Exercises04 : CatalogApiTestBase
             .StatusCode(200)
             .And()
             .Body("$.status", NHamcrest.Is.EqualTo("Released"));
+
         /*
          * TODO: Verify that the released copies are available again by retrieving game 1 again and verifying that availableQuantity is back to its original value.
          */
-        .Given()
+        Given()
             .When()
             .Get($"{CatalogBaseUrl}/games/1")
             .Then()
             .AssertThat()
-            .Body("$.availabilityQuantity", NHamcrest.Is.EqualTo(initialQuantity));
+            .Body("$.availableQuantity", NHamcrest.Is.EqualTo(initialQuantity));
     }
 }
